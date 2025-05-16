@@ -92,4 +92,13 @@ public class ListResource {
         logger.info("Deleted list with id: {}", id);
         return Response.noContent().build();
     }
+
+    @POST
+    @Path("/boards/{boardId}/lists")
+    @Consumes(MediaType.APPLICATION_JSON)
+    @Produces(MediaType.APPLICATION_JSON)
+    public Response createList(@PathParam("boardId") Long boardId, KanbanList list) {
+        KanbanList createdList = listService.create(boardId, list);
+        return Response.ok(createdList).build();
+    }
 } 

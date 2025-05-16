@@ -12,28 +12,32 @@ public class BoardService implements IBoardService {
     @Inject
     private IBoardRepository boardRepository;
     
-    public Board findById(Long id) {
-        return boardRepository.findById(id);
-    }
-    
+    @Override
     public List<Board> findAll() {
         return boardRepository.findAll();
     }
     
+    @Override
+    public Board findById(Long id) {
+        return boardRepository.findById(id);
+    }
+    
+    @Override
     public Board create(Board board) {
         return boardRepository.save(board);
     }
     
+    @Override
     public Board update(Long id, Board board) {
         Board existingBoard = findById(id);
-        if (existingBoard == null) {
-            return null;
+        if (existingBoard != null) {
+            board.setId(id);
+            return boardRepository.save(board);
         }
-        
-        existingBoard.setTitle(board.getTitle());
-        return boardRepository.save(existingBoard);
+        return null;
     }
     
+    @Override
     public void delete(Long id) {
         boardRepository.delete(id);
     }
