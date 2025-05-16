@@ -10,6 +10,7 @@ Este é o backend do projeto Kanban Lite, uma aplicação de quadro Kanban desen
 - PostgreSQL
 - EclipseLink (JPA Provider)
 - Maven
+- Jackson (JSON Provider)
 
 ## Estrutura do Projeto
 
@@ -42,12 +43,22 @@ CREATE DATABASE kanban_lite;
 
 1. Baixe e instale o Payara Server 6
 2. Configure o pool de conexões JDBC:
-   - Nome: `jdbc/__default`
+   - Nome: `jdbc/kanban_lite_db`
    - Tipo: `javax.sql.DataSource`
    - Driver: `org.postgresql.ds.PGSimpleDataSource`
    - URL: `jdbc:postgresql://localhost:5432/kanban_lite`
    - Usuário: `postgres`
    - Senha: `postgres`
+
+3. Crie o pool de conexões:
+```bash
+./asadmin create-jdbc-connection-pool --datasourceclassname org.postgresql.ds.PGSimpleDataSource --restype javax.sql.DataSource --property user=postgres:password=postgres:databaseName=kanban_lite:serverName=localhost:portNumber=5432 kanban_lite_db_pool
+```
+
+4. Crie o recurso JDBC:
+```bash
+./asadmin create-jdbc-resource --connectionpoolid kanban_lite_db_pool jdbc/kanban_lite_db
+```
 
 ## Compilação e Execução
 
@@ -62,9 +73,14 @@ cd kanban-lite/backend
 mvn clean package
 ```
 
-3. Faça o deploy no Payara Server:
+3. Inicie o Payara Server:
 ```bash
 cd payara6/bin
+./asadmin start-domain
+```
+
+4. Faça o deploy no Payara Server:
+```bash
 ./asadmin deploy --force=true ../kanban-lite-api/target/kanban-lite-api-1.0-SNAPSHOT.war
 ```
 
@@ -82,7 +98,7 @@ cd payara6/bin
 
 - `GET /api/boards/{boardId}/lists` - Lista todas as listas de um quadro
 - `GET /api/lists/{id}` - Obtém uma lista específica
-- `POST /api/boards/{boardId}/lists` - Cria uma nova lista
+- `POST /api/lists` - Cria uma nova lista
 - `PUT /api/lists/{id}` - Atualiza uma lista
 - `DELETE /api/lists/{id}` - Remove uma lista
 - `PUT /api/lists/{id}/position` - Atualiza a posição de uma lista
@@ -124,7 +140,9 @@ fetch('http://localhost:8098/kanban-lite-api-1.0-SNAPSHOT/api/boards', {
 {
   "id": 1,
   "title": "Novo Quadro",
-  "createdAt": "2024-05-16T15:30:00Z"
+  "createdAt": "2024-05-16T15:30:00Z",
+  "updatedAt": "2024-05-16T15:30:00Z",
+  "lists": []
 }
 ```
 
