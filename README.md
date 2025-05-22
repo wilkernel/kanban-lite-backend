@@ -1,159 +1,149 @@
-# Kanban Lite - Backend
+# Kanban Lite Backend
 
-Este é o backend do projeto Kanban Lite, uma aplicação de quadro Kanban desenvolvida com Jakarta EE e Payara Server.
+## Objetivo
+O backend do Kanban Lite é responsável por fornecer uma API RESTful robusta e escalável para gerenciar quadros Kanban, listas e cartões. Implementado com Jakarta EE, oferece uma arquitetura modular e de alta performance.
+
+## Arquitetura de Software
+
+### Diagrama UML
+```
++----------------+     +----------------+     +----------------+
+|    Board       |     |     List       |     |     Card       |
++----------------+     +----------------+     +----------------+
+| - id: Long     |     | - id: Long     |     | - id: Long     |
+| - title: String|     | - title: String|     | - title: String|
+| - description  |     | - position: Int|     | - description  |
+| - createdAt    |     | - board: Board |     | - position: Int|
+| - updatedAt    |     | - cards: List  |     | - list: List   |
++----------------+     +----------------+     +----------------+
+        |                      |                      |
+        | 1                    | 1                    | 1
+        | *                    | *                    | *
++----------------+     +----------------+     +----------------+
+|  BoardService  |     |  ListService   |     |  CardService   |
++----------------+     +----------------+     +----------------+
+```
+
+### Diagrama MER (Modelo Entidade-Relacionamento)
+```
+Board (1) ----< List (1) ----< Card
+  |              |              |
+  |              |              |
+  v              v              v
+created_at     position      position
+updated_at     title        title
+title                       description
+description
+```
+
+### Componentes
+
+#### 1. API Layer (kanban-lite-api)
+- **Controllers**: Endpoints REST
+- **DTOs**: Objetos de transferência de dados
+- **Mappers**: Conversão entre entidades e DTOs
+
+#### 2. Core Layer (kanban-lite-core)
+- **Entities**: Modelos de domínio
+- **Services**: Lógica de negócios
+- **Exceptions**: Tratamento de erros
+
+#### 3. Persistence Layer (kanban-lite-persistence)
+- **Repositories**: Acesso a dados
+- **Migrations**: Scripts de banco de dados
+- **Configurations**: Configurações JPA/Hibernate
+
+## Estrutura de Diretórios
+```
+backend/
+├── kanban-lite-api/
+│   ├── src/main/java/
+│   │   ├── controllers/
+│   │   ├── dtos/
+│   │   └── mappers/
+│   └── src/main/resources/
+│       └── META-INF/
+│           └── persistence.xml
+├── kanban-lite-core/
+│   └── src/main/java/
+│       ├── entities/
+│       ├── services/
+│       └── exceptions/
+└── kanban-lite-persistence/
+    └── src/main/java/
+        └── repositories/
+```
 
 ## Tecnologias Utilizadas
-
-- Java 17
-- Jakarta EE 10
-- Payara Server 6
-- PostgreSQL
-- EclipseLink (JPA Provider)
-- Maven
-- Jackson (JSON Provider)
-
-## Estrutura do Projeto
-
-O projeto está organizado em módulos Maven:
-
-- `kanban-lite-api`: Módulo WAR que contém os endpoints REST
-- `kanban-lite-core`: Módulo JAR com a lógica de negócios
-- `kanban-lite-persistence`: Módulo JAR com as entidades e repositórios
+- Jakarta EE 9.1
+- EJB 4.0
+- JPA 3.0
+- JAX-RS 3.0
+- PostgreSQL 14
+- Maven 3.6+
 
 ## Pré-requisitos
+- Java 11+
+- Maven 3.6+
+- PostgreSQL 14+
+- Servidor Jakarta EE (Payara/WildFly)
 
-- Java 17 ou superior
-- Maven 3.8 ou superior
-- PostgreSQL 12 ou superior
-- Payara Server 6
+## Configuração e Execução
 
-## Configuração do Banco de Dados
-
-1. Crie um banco de dados PostgreSQL:
+### 1. Banco de Dados
 ```sql
 CREATE DATABASE kanban_lite;
 ```
 
-2. Configure o usuário e senha no arquivo `init-db.sh`:
+### 2. Configuração do Projeto
+1. Clone o repositório
+2. Configure o `persistence.xml` com suas credenciais do banco
+3. Execute as migrações do banco de dados
+
+### 3. Build e Deploy
 ```bash
-./init-db.sh
+mvn clean install
 ```
 
-## Configuração do Payara Server
-
-1. Baixe e instale o Payara Server 6
-2. Configure o pool de conexões JDBC:
-   - Nome: `jdbc/kanban_lite_db`
-   - Tipo: `javax.sql.DataSource`
-   - Driver: `org.postgresql.ds.PGSimpleDataSource`
-   - URL: `jdbc:postgresql://localhost:5432/kanban_lite`
-   - Usuário: `postgres`
-   - Senha: `postgres`
-
-3. Crie o pool de conexões:
-```bash
-./asadmin create-jdbc-connection-pool --datasourceclassname org.postgresql.ds.PGSimpleDataSource --restype javax.sql.DataSource --property user=postgres:password=postgres:databaseName=kanban_lite:serverName=localhost:portNumber=5432 kanban_lite_db_pool
-```
-
-4. Crie o recurso JDBC:
-```bash
-./asadmin create-jdbc-resource --connectionpoolid kanban_lite_db_pool jdbc/kanban_lite_db
-```
-
-## Compilação e Execução
-
-1. Clone o repositório:
-```bash
-git clone https://github.com/seu-usuario/kanban-lite.git
-cd kanban-lite/backend
-```
-
-2. Compile o projeto:
-```bash
-mvn clean package
-```
-
-3. Inicie o Payara Server:
-```bash
-cd payara6/bin
-./asadmin start-domain
-```
-
-4. Faça o deploy no Payara Server:
-```bash
-./asadmin deploy --force=true ../kanban-lite-api/target/kanban-lite-api-1.0-SNAPSHOT.war
-```
+### 4. Deploy no Servidor
+- Copie o arquivo WAR gerado para o diretório de deploy do seu servidor
+- Inicie o servidor Jakarta EE
 
 ## API Endpoints
 
 ### Boards
-
-- `GET /api/boards` - Lista todos os quadros
-- `GET /api/boards/{id}` - Obtém um quadro específico
-- `POST /api/boards` - Cria um novo quadro
-- `PUT /api/boards/{id}` - Atualiza um quadro
-- `DELETE /api/boards/{id}` - Remove um quadro
+- GET    /api/boards
+- GET    /api/boards/{id}
+- POST   /api/boards
+- PUT    /api/boards/{id}
+- DELETE /api/boards/{id}
 
 ### Lists
-
-- `GET /api/boards/{boardId}/lists` - Lista todas as listas de um quadro
-- `GET /api/lists/{id}` - Obtém uma lista específica
-- `POST /api/lists` - Cria uma nova lista
-- `PUT /api/lists/{id}` - Atualiza uma lista
-- `DELETE /api/lists/{id}` - Remove uma lista
-- `PUT /api/lists/{id}/position` - Atualiza a posição de uma lista
+- GET    /api/lists/board/{boardId}
+- GET    /api/lists/{id}
+- POST   /api/lists/board/{boardId}
+- PUT    /api/lists/{id}
+- DELETE /api/lists/{id}
+- PUT    /api/lists/{id}/position
 
 ### Cards
+- GET    /api/cards/list/{listId}
+- GET    /api/cards/{id}
+- POST   /api/cards/list/{listId}
+- PUT    /api/cards/{id}
+- DELETE /api/cards/{id}
+- PUT    /api/cards/{id}/move
+- PUT    /api/cards/{id}/position
 
-- `GET /api/lists/{listId}/cards` - Lista todos os cards de uma lista
-- `GET /api/cards/{id}` - Obtém um card específico
-- `POST /api/lists/{listId}/cards` - Cria um novo card
-- `PUT /api/cards/{id}` - Atualiza um card
-- `DELETE /api/cards/{id}` - Remove um card
-- `PUT /api/cards/{id}/move` - Move um card para outra lista
-- `PUT /api/cards/{id}/position` - Atualiza a posição de um card
-
-## Comunicação com o Frontend
-
-O frontend pode se comunicar com o backend através dos endpoints REST disponíveis. Todos os endpoints retornam JSON e esperam receber dados em formato JSON.
-
-### Exemplo de Requisição
-
-```javascript
-// Criar um novo quadro
-fetch('http://localhost:8098/kanban-lite-api-1.0-SNAPSHOT/api/boards', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json'
-  },
-  body: JSON.stringify({
-    title: 'Novo Quadro'
-  })
-})
-.then(response => response.json())
-.then(data => console.log(data));
-```
-
-### Exemplo de Resposta
-
-```json
-{
-  "id": 1,
-  "title": "Novo Quadro",
-  "createdAt": "2024-05-16T15:30:00Z",
-  "updatedAt": "2024-05-16T15:30:00Z",
-  "lists": []
-}
-```
+## Conexão com Frontend
+O backend expõe uma API RESTful que o frontend consome através de requisições HTTP. A comunicação é feita via JSON, e o CORS está configurado para permitir requisições do frontend.
 
 ## Contribuição
-
-1. Faça um fork do projeto
-2. Crie uma branch para sua feature (`git checkout -b feature/nova-feature`)
-3. Faça commit das suas alterações (`git commit -m 'Adiciona nova feature'`)
-4. Faça push para a branch (`git push origin feature/nova-feature`)
+1. Fork o projeto
+2. Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
+3. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
+4. Push para a branch (`git push origin feature/AmazingFeature`)
 5. Abra um Pull Request
 
 ## Licença
-
-Este projeto está licenciado sob a licença MIT - veja o arquivo [LICENSE](LICENSE) para mais detalhes. 
+MIT 
