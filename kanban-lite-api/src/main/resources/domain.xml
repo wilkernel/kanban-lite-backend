@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE domain PUBLIC "-//GlassFish.org//DTD GlassFish Application Server 3.1 Domain//EN" "http://glassfish.org/dtds/glassfish-domain_1_6.dtd">
+<domain>
+    <resources>
+        <jdbc-connection-pool name="kanban_lite_pool" res-type="javax.sql.DataSource" datasource-classname="org.postgresql.ds.PGSimpleDataSource">
+            <property name="serverName" value="${ENV=POSTGRES_HOST}"/>
+            <property name="portNumber" value="${ENV=POSTGRES_PORT}"/>
+            <property name="databaseName" value="${ENV=POSTGRES_DB}"/>
+            <property name="user" value="${ENV=POSTGRES_USER}"/>
+            <property name="password" value="${ENV=POSTGRES_PASSWORD}"/>
+        </jdbc-connection-pool>
+        <jdbc-resource pool-name="kanban_lite_pool" jndi-name="jdbc/kanban_lite"/>
+    </resources>
+</domain> 

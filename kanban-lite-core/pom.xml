@@ -10,9 +10,15 @@
     </parent>
 
     <artifactId>kanban-lite-core</artifactId>
+    <packaging>jar</packaging>
 
     <dependencies>
-        <!-- Jakarta EE API -->
+        <dependency>
+            <groupId>com.kanbanlite</groupId>
+            <artifactId>kanban-lite-persistence</artifactId>
+            <version>${project.version}</version>
+        </dependency>
+
         <dependency>
             <groupId>jakarta.platform</groupId>
             <artifactId>jakarta.jakartaee-api</artifactId>
@@ -20,11 +26,11 @@
             <scope>provided</scope>
         </dependency>
         
-        <!-- Persistence Module -->
         <dependency>
-            <groupId>com.kanbanlite</groupId>
-            <artifactId>kanban-lite-persistence</artifactId>
-            <version>${project.version}</version>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>1.18.30</version>
+            <scope>provided</scope>
         </dependency>
     </dependencies>
 </project> 
