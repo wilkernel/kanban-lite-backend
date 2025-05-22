@@ -1,149 +1,109 @@
 # Kanban Lite Backend
 
-## Objetivo
-O backend do Kanban Lite é responsável por fornecer uma API RESTful robusta e escalável para gerenciar quadros Kanban, listas e cartões. Implementado com Jakarta EE, oferece uma arquitetura modular e de alta performance.
+Backend application for Kanban Lite project built with Jakarta EE.
 
-## Arquitetura de Software
+## Technologies
 
-### Diagrama UML
-```
-+----------------+     +----------------+     +----------------+
-|    Board       |     |     List       |     |     Card       |
-+----------------+     +----------------+     +----------------+
-| - id: Long     |     | - id: Long     |     | - id: Long     |
-| - title: String|     | - title: String|     | - title: String|
-| - description  |     | - position: Int|     | - description  |
-| - createdAt    |     | - board: Board |     | - position: Int|
-| - updatedAt    |     | - cards: List  |     | - list: List   |
-+----------------+     +----------------+     +----------------+
-        |                      |                      |
-        | 1                    | 1                    | 1
-        | *                    | *                    | *
-+----------------+     +----------------+     +----------------+
-|  BoardService  |     |  ListService   |     |  CardService   |
-+----------------+     +----------------+     +----------------+
-```
+- Java 17
+- Jakarta EE 10
+- Maven
+- PostgreSQL
+- Payara Server 6
+- Docker & Docker Compose
 
-### Diagrama MER (Modelo Entidade-Relacionamento)
-```
-Board (1) ----< List (1) ----< Card
-  |              |              |
-  |              |              |
-  v              v              v
-created_at     position      position
-updated_at     title        title
-title                       description
-description
-```
+## Project Structure
 
-### Componentes
+The project is organized into the following modules:
 
-#### 1. API Layer (kanban-lite-api)
-- **Controllers**: Endpoints REST
-- **DTOs**: Objetos de transferência de dados
-- **Mappers**: Conversão entre entidades e DTOs
+- `kanban-lite-api`: REST API endpoints and application configuration
+- `kanban-lite-core`: Business logic and domain models
+- `kanban-lite-persistence`: Database access and entity management
 
-#### 2. Core Layer (kanban-lite-core)
-- **Entities**: Modelos de domínio
-- **Services**: Lógica de negócios
-- **Exceptions**: Tratamento de erros
+## Prerequisites
 
-#### 3. Persistence Layer (kanban-lite-persistence)
-- **Repositories**: Acesso a dados
-- **Migrations**: Scripts de banco de dados
-- **Configurations**: Configurações JPA/Hibernate
+- Java 17 or higher
+- Maven 3.8 or higher
+- Docker and Docker Compose
+- Git
 
-## Estrutura de Diretórios
-```
-backend/
-├── kanban-lite-api/
-│   ├── src/main/java/
-│   │   ├── controllers/
-│   │   ├── dtos/
-│   │   └── mappers/
-│   └── src/main/resources/
-│       └── META-INF/
-│           └── persistence.xml
-├── kanban-lite-core/
-│   └── src/main/java/
-│       ├── entities/
-│       ├── services/
-│       └── exceptions/
-└── kanban-lite-persistence/
-    └── src/main/java/
-        └── repositories/
-```
+## Setup and Running
 
-## Tecnologias Utilizadas
-- Jakarta EE 9.1
-- EJB 4.0
-- JPA 3.0
-- JAX-RS 3.0
-- PostgreSQL 14
-- Maven 3.6+
-
-## Pré-requisitos
-- Java 11+
-- Maven 3.6+
-- PostgreSQL 14+
-- Servidor Jakarta EE (Payara/WildFly)
-
-## Configuração e Execução
-
-### 1. Banco de Dados
-```sql
-CREATE DATABASE kanban_lite;
-```
-
-### 2. Configuração do Projeto
-1. Clone o repositório
-2. Configure o `persistence.xml` com suas credenciais do banco
-3. Execute as migrações do banco de dados
-
-### 3. Build e Deploy
+1. Clone the repository:
 ```bash
-mvn clean install
+git clone <repository-url>
+cd kanban-lite/backend
 ```
 
-### 4. Deploy no Servidor
-- Copie o arquivo WAR gerado para o diretório de deploy do seu servidor
-- Inicie o servidor Jakarta EE
+2. Build the project:
+```bash
+mvn clean package
+```
 
-## API Endpoints
+3. Start the application using Docker Compose:
+```bash
+docker-compose up -d
+```
 
-### Boards
-- GET    /api/boards
-- GET    /api/boards/{id}
-- POST   /api/boards
-- PUT    /api/boards/{id}
-- DELETE /api/boards/{id}
+4. Configure Payara Server:
+```bash
+./setup-payara.sh
+```
 
-### Lists
-- GET    /api/lists/board/{boardId}
-- GET    /api/lists/{id}
-- POST   /api/lists/board/{boardId}
-- PUT    /api/lists/{id}
-- DELETE /api/lists/{id}
-- PUT    /api/lists/{id}/position
+The application will be available at:
+- Backend API: http://localhost:8081/kanban-lite-api
+- Payara Admin Console: http://localhost:4848 (username: admin, password: glassfish)
 
-### Cards
-- GET    /api/cards/list/{listId}
-- GET    /api/cards/{id}
-- POST   /api/cards/list/{listId}
-- PUT    /api/cards/{id}
-- DELETE /api/cards/{id}
-- PUT    /api/cards/{id}/move
-- PUT    /api/cards/{id}/position
+## Database Configuration
 
-## Conexão com Frontend
-O backend expõe uma API RESTful que o frontend consome através de requisições HTTP. A comunicação é feita via JSON, e o CORS está configurado para permitir requisições do frontend.
+The application uses PostgreSQL with the following default configuration:
+- Host: localhost
+- Port: 5433
+- Database: kanban_lite
+- Username: postgres
+- Password: postgres
 
-## Contribuição
-1. Fork o projeto
-2. Crie uma branch para sua feature (`git checkout -b feature/AmazingFeature`)
-3. Commit suas mudanças (`git commit -m 'Add some AmazingFeature'`)
-4. Push para a branch (`git push origin feature/AmazingFeature`)
-5. Abra um Pull Request
+## Development
 
-## Licença
-MIT 
+### Building
+
+To build the project:
+```bash
+mvn clean package
+```
+
+### Running Tests
+
+To run the tests:
+```bash
+mvn test
+```
+
+### Code Style
+
+The project follows standard Java code style conventions.
+
+## Docker Services
+
+The application uses the following Docker services:
+
+### PostgreSQL
+- Image: postgres:14
+- Port: 5433
+- Data persistence: Docker volume
+
+### Payara Server
+- Image: payara/server-full:6.2024.1
+- Ports: 
+  - 8081 (Application)
+  - 4848 (Admin Console)
+- Auto-deploys the WAR file
+
+## Contributing
+
+1. Create a feature branch from `develop`
+2. Make your changes
+3. Submit a pull request
+
+## License
+
+[Add your license information here] 
