@@ -1,14 +1,12 @@
-#!/bin/bash
+#!/usr/bin/env bash
+# Cria o banco kanban_lite e aplica o schema inicial.
+# Uso: PGUSER=postgres PGPASSWORD=postgres ./init-db.sh
+set -euo pipefail
 
-# Create database
-psql -U postgres -c "CREATE DATABASE kanban_lite;"
+DB_NAME="${DB_NAME:-kanban_lite}"
+export PGHOST="${PGHOST:-localhost}" PGUSER="${PGUSER:-postgres}"
 
-# Create schema
-psql -U postgres -d kanban_lite -c "CREATE SCHEMA IF NOT EXISTS public;"
+psql -tc "SELECT 1 FROM pg_database WHERE datname = '${DB_NAME}'" | grep -q 1 \
+  || psql -c "CREATE DATABASE ${DB_NAME};"
 
-# Grant privileges
-psql -U postgres -d kanban_lite -c "GRANT ALL ON SCHEMA public TO postgres;"
-psql -U postgres -d kanban_lite -c "GRANT ALL ON SCHEMA public TO public;"
-
-# Run migration script
-PGPASSWORD=postgres psql -U postgres -h localhost -d kanban_lite_db -f src/main/resources/db/migration/V1__init_schema.sql 
+psql -d "${DB_NAME}" -f "$(dirname "$0")/src/main/resources/db/migration/V1__init_schema.sql"
