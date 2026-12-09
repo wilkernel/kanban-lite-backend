@@ -34,13 +34,19 @@ asadmin deploy --force=true kanban-lite-api/target/kanban-lite-api-1.0-SNAPSHOT.
 
 ## Endpoints
 
+Base: `/api` (com o WAR padrão: `http://localhost:8080/kanban-lite-api-1.0-SNAPSHOT/api`).
+
 | Recurso | Rotas |
 |---|---|
-| Quadros | `GET/POST /api/boards` · `GET/PUT/DELETE /api/boards/{id}` |
-| Listas | `GET /api/boards/{boardId}/lists` · `POST /api/lists` · `GET/PUT/DELETE /api/lists/{id}` · `PUT /api/lists/{id}/position` |
-| Cards | `GET/POST /api/lists/{listId}/cards` · `GET/PUT/DELETE /api/cards/{id}` · `PUT /api/cards/{id}/move` · `PUT /api/cards/{id}/position` |
+| Quadros | `GET/POST /boards` · `GET/PUT/DELETE /boards/{id}` |
+| Listas | `GET /lists/board/{boardId}` · `POST /lists` · `GET/PUT/DELETE /lists/{id}` · `PUT /lists/{id}/position?position=` |
+| Cards | `GET /cards/list/{listId}` · `POST /cards` · `GET/PUT/DELETE /cards/{id}` · `PUT /cards/{id}/move?listId=` · `PUT /cards/{id}/position?position=` |
 
-Todas as rotas recebem e retornam JSON.
+Todas as rotas recebem e retornam JSON. Em `POST /lists` e `POST /cards`, o corpo leva `boardId` ou `listId`.
+
+## Frontend
+
+A interface em Vue 3 está em [kanban-lite-frontend](https://github.com/wilkernel/kanban-lite-frontend).
 
 ## Licença
 
